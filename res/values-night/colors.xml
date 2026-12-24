@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#B9C0FF</color>
+    <color name="on_primary">#23285E</color>
+    <color name="primary_container">#3D45B8</color>
+    <color name="on_primary_container">#E2E4FF</color>
+    <color name="accent_solid">#5865F2</color>
+    <color name="on_accent_solid">#FFFFFF</color>
+
+    <color name="secondary">#C0C4DC</color>
+    <color name="on_secondary">#2A2E42</color>
+    <color name="secondary_container">#40455E</color>
+    <color name="on_secondary_container">#E1E3F2</color>
+
+    <color name="tertiary">#F0B232</color>
+    <color name="on_tertiary">#3F2E00</color>
+    <color name="tertiary_container">#5B4300</color>
+    <color name="on_tertiary_container">#FFDF9E</color>
+
+    <color name="surface">#090A0F</color>
+    <color name="on_surface">#F2F3F5</color>
+    <color name="on_surface_variant">#949BA4</color>
+    <color name="surface_container_low">#13151F</color>
+    <color name="surface_container">#1E2130</color>
+    <color name="surface_container_high">#262A3D</color>
+    <color name="outline">#6E7488</color>
+    <color name="outline_variant">#2A2E42</color>
+
+    <color name="error">#F23F43</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_solid">#C81E1E</color>
+    <color name="on_error_solid">#FFFFFF</color>
+    <color name="error_container">#5C1618</color>
+
+    <color name="status_active_container">#0E3B22</color>
+    <color name="on_status_active_container">#A9E8BE</color>
+    <color name="status_inactive_container">#601410</color>
+    <color name="on_status_inactive_container">#F9DEDC</color>
+    <color name="status_active_dot">#5BD98A</color>
+    <color name="status_inactive_dot">#FF8A80</color>
+    <color name="status_warning_container">#4A3603</color>
+    <color name="on_status_warning_container">#FCE8B2</color>
+    <color name="status_warning_dot">#F0B232</color>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:icon="@drawable/ic_settings"
+        android:shortcutShortLabel="@string/shortcut_settings"
+        android:shortcutLongLabel="@string/shortcut_settings_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ssaid.changer"
+            android:targetClass="com.ssaid.changer.ui.MainActivity">
+            <extra android:name="destination" android:value="settings" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="help"
+        android:enabled="true"
+        android:icon="@drawable/ic_help"
+        android:shortcutShortLabel="@string/shortcut_help"
+        android:shortcutLongLabel="@string/shortcut_help_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ssaid.changer"
+            android:targetClass="com.ssaid.changer.ui.MainActivity">
+            <extra android:name="destination" android:value="help" />
+        </intent>
+    </shortcut>
+</shortcuts>

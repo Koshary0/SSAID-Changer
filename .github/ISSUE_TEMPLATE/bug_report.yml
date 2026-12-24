@@ -1,0 +1,89 @@
+name: Bug report
+description: Report something that does not work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Device details matter for this app, so please fill in the environment fields. For security vulnerabilities, do not use this form; follow SECURITY.md instead.
+  - type: input
+    id: app_version
+    attributes:
+      label: SSAID Changer version
+      description: The version shown in Settings, About
+      placeholder: "1.39"
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android version
+      placeholder: "16"
+    validations:
+      required: true
+  - type: input
+    id: rom
+    attributes:
+      label: ROM and device
+      placeholder: "Stock ROM, device model"
+    validations:
+      required: true
+  - type: input
+    id: root_manager
+    attributes:
+      label: Root manager and version
+      placeholder: "KernelSU 1.0, Magisk 28, APatch 11021"
+    validations:
+      required: true
+  - type: input
+    id: xposed_variant
+    attributes:
+      label: LSPosed variant and version
+      description: Write "not used" if you only use root editing
+      placeholder: "Vector, LSPosed 1.9, not used"
+    validations:
+      required: true
+  - type: dropdown
+    id: instant_apply_status
+    attributes:
+      label: Instant Apply status
+      description: The status shown on the main screen or in Settings
+      options:
+        - "Red: module not active"
+        - "Amber: hook unconfirmed"
+        - "Green: confirmed active"
+        - "Not used (root only)"
+    validations:
+      required: true
+  - type: input
+    id: target_app
+    attributes:
+      label: Target app
+      label: Package name of the app whose Android ID you changed, if relevant
+      placeholder: "com.example.app"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: Paste the text from Settings, Data, Diagnostics if you can. It contains no app list and no Android ID values. Do not paste Android ID values, backups, or logs here.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the app list, 2. Tap ..., 3. Save ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include any error message shown, exactly as written
+    validations:
+      required: true
