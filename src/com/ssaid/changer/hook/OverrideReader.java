@@ -7,83 +7,87 @@ import com.ssaid.changer.core.Overrides;
 import com.ssaid.changer.core.SsaidIds;
 
 import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
 
 import de.robv.android.xposed.XSharedPreferences;
+import de.robv.android.xposed.XposedBridge;
 
 final class OverrideReader {
     static final String SELF_PACKAGE = "com.ssaid.changer";
-    private static final long CHECK_INTERVAL_MS = 100L;
+    private static final long REFRESH_INTERVAL_MS = 150L;
+    private static final long DIAGNOSTIC_INTERVAL_MS = 1000L;
 
-    private final XSharedPreferences prefs;
-    private final Map<String, String> cache = new HashMap<>();
-    private long lastCheckMs;
-    private long lastModified = -1L;
-    private long lastSize = -1L;
-    private boolean instantApplyEnabled = true;
-
-    OverrideReader() {
-        prefs = new XSharedPreferences(SELF_PACKAGE, Overrides.PREFS_OVERRIDES);
-    }
+    private XSharedPreferences prefs;
+    private long lastRefreshMs;
+    private long lastDiagnosticMs;
+    private String lastDiagnostic;
 
     synchronized String overrideFor(int userId, String packageName) {
         try {
             if (packageName == null || SELF_PACKAGE.equals(packageName)) {
                 return null;
             }
-            refreshIfNeeded();
-            if (!instantApplyEnabled) {
-                return null;
+            XSharedPreferences current = refreshIfNeeded();
+            boolean enabled = !"false".equals(current.getString(
+                    Overrides.KEY_INSTANT_APPLY_ENABLED, null));
+            String valid = null;
+            if (enabled) {
+                String value = current.getString(
+                        OverrideKeys.key(userId, packageName), null);
+                if (value == null && userId == 0) {
+                    value = current.getString(packageName, null);
+                }
+                valid = SsaidIds.isValid(value) ? value : null;
             }
-            String key = OverrideKeys.key(userId, packageName);
-            if (cache.containsKey(key)) {
-                return cache.get(key);
-            }
-            String value = prefs.getString(key, null);
-            if (value == null && userId == 0) {
-                value = prefs.getString(packageName, null);
-            }
-            String valid = SsaidIds.isValid(value) ? value : null;
-            cache.put(key, valid);
+            logDiagnostic(current, enabled, packageName, valid);
             return valid;
         } catch (Throwable t) {
             return null;
         }
     }
 
-    private void refreshIfNeeded() {
+    private XSharedPreferences refreshIfNeeded() {
         long now = SystemClock.elapsedRealtime();
-        if (lastCheckMs != 0 && now - lastCheckMs < CHECK_INTERVAL_MS) {
-            return;
+        if (prefs == null || lastRefreshMs == 0
+                || now - lastRefreshMs >= REFRESH_INTERVAL_MS) {
+            prefs = new XSharedPreferences(
+                    SELF_PACKAGE, Overrides.PREFS_OVERRIDES);
+            lastRefreshMs = now;
         }
-        lastCheckMs = now;
-        long modified = -1L;
-        long size = -1L;
+        return prefs;
+    }
+
+    private void logDiagnostic(XSharedPreferences current, boolean enabled,
+            String packageName, String valid) {
         try {
-            File file = prefs.getFile();
+            String path = "null";
+            boolean canRead = false;
+            long modified = -1L;
+            long size = -1L;
+            File file = current.getFile();
             if (file != null) {
+                path = file.getAbsolutePath();
+                canRead = file.canRead();
                 modified = file.lastModified();
                 size = file.length();
             }
+            String result = valid == null
+                    ? "miss" : "hit " + valid.substring(0, 4);
+            String diagnostic = "overrides prefs path=" + path
+                    + " canRead=" + canRead
+                    + " mtime=" + modified
+                    + " size=" + size
+                    + " enabled=" + enabled
+                    + " package=" + packageName
+                    + " " + result;
+            long now = SystemClock.elapsedRealtime();
+            if (!diagnostic.equals(lastDiagnostic)
+                    && now - lastDiagnosticMs >= DIAGNOSTIC_INTERVAL_MS) {
+                lastDiagnostic = diagnostic;
+                lastDiagnosticMs = now;
+                XposedBridge.log(HookEntry.TAG + ": " + diagnostic);
+            }
         } catch (Throwable ignored) {
 
-        }
-        if (modified != lastModified || size != lastSize) {
-            prefs.reload();
-            cache.clear();
-            lastModified = modified;
-            lastSize = size;
-            instantApplyEnabled = readInstantApplyEnabled();
-        }
-    }
-
-    private boolean readInstantApplyEnabled() {
-        try {
-            return !"false".equals(prefs.getString(
-                    Overrides.KEY_INSTANT_APPLY_ENABLED, null));
-        } catch (Throwable t) {
-            return true;
         }
     }
 }
