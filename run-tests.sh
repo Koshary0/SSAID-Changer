@@ -8,7 +8,7 @@ ROOT="$(pwd)"
 export JAVA_HOME="${JAVA_HOME:?Set JAVA_HOME to a JDK 17}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -d "$OUT" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -source 8 -target 8 -d "$OUT" \
   src/com/ssaid/changer/core/SsaidIds.java \
   src/com/ssaid/changer/core/SettingsLogic.java \
   src/com/ssaid/changer/core/AppLibraryLogic.java \

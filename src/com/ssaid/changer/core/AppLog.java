@@ -4,7 +4,9 @@ import android.content.Context;
 import android.os.Build;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
@@ -111,7 +113,9 @@ public final class AppLog {
         if (logFile == null) {
             return;
         }
-        try (FileWriter writer = new FileWriter(logFile, true)) {
+        try (Writer writer = new OutputStreamWriter(
+                new FileOutputStream(logFile, true),
+                StandardCharsets.UTF_8)) {
             writer.write(event);
             writer.write('\n');
         } catch (Exception ignored) {
@@ -123,7 +127,8 @@ public final class AppLog {
     }
 
     private static String readFile(File file) {
-        if (file == null || !file.isFile()) {
+        if (file == null || !file.isFile()
+                || file.length() > 2 * 1024 * 1024) {
             return "";
         }
         try {
@@ -138,7 +143,9 @@ public final class AppLog {
         if (file == null) {
             return;
         }
-        try (FileWriter writer = new FileWriter(file)) {
+        try (Writer writer = new OutputStreamWriter(
+                new FileOutputStream(file),
+                StandardCharsets.UTF_8)) {
             writer.write(text);
         } catch (Exception ignored) {
 

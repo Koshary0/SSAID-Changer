@@ -59,6 +59,7 @@ public final class LogicTests {
         contrast();
         v138();
         v139();
+        auditRegressions();
         System.out.println("LogicTests: " + checks + " checks passed");
     }
 
@@ -2752,5 +2753,62 @@ public final class LogicTests {
                         && "4444444444444444".equals(
                                 restoredPlan.groups.get(0).newId),
                 "batch preview id restored not regenerated");
+    }
+
+    private static void auditRegressions() {
+        check(!OverrideKeys.isUserKey("u\u0660:com.example.app"),
+                "OverrideKeys rejects Arabic-Indic digit");
+        check(!OverrideKeys.isUserKey("u\u0661\u0660:com.example.app"),
+                "OverrideKeys rejects multi Arabic-Indic digits");
+        check(OverrideKeys.isUserKey("u0:com.example.app"),
+                "OverrideKeys accepts ASCII user 0");
+        check(OverrideKeys.isUserKey("u10:com.example.app"),
+                "OverrideKeys accepts ASCII user 10");
+
+        boolean rejectedArabicVersion = false;
+        try {
+            TransferLogic.decode(
+                    "{\"format\":\"ssaid-changer-overrides\",\"version\":\u0661,\"entries\":[]}");
+        } catch (IllegalArgumentException expected) {
+            rejectedArabicVersion = true;
+        }
+        check(rejectedArabicVersion,
+                "TransferLogic rejects Arabic-Indic version digit");
+
+        boolean rejectedArabicUserId = false;
+        try {
+            TransferLogic.decode(
+                    "{\"format\":\"ssaid-changer-overrides\",\"version\":1,\"entries\":["
+                            + "{\"userId\":\u0660,\"package\":\"com.example.app\","
+                            + "\"override\":\"0123456789abcdef\"}]}");
+        } catch (IllegalArgumentException expected) {
+            rejectedArabicUserId = true;
+        }
+        check(rejectedArabicUserId,
+                "TransferLogic rejects Arabic-Indic userId digit");
+
+        String preCommit = SsaidStore.preCommitWriteCommand(
+                "/cache/out.abx",
+                "/data/system/users/0/settings_ssaid.xml.tmp-ssaid",
+                "/data/system/users/0/settings_ssaid.xml",
+                "abc123", "def456");
+        int rmPos = preCommit.indexOf("rm -f ");
+        int cpPos = preCommit.indexOf(" && cp ");
+        check(rmPos == 0 && cpPos > rmPos,
+                "preCommitWriteCommand cleans stale tmp file before cp");
+        check(preCommit.contains("chmod 660 ")
+                        && preCommit.contains("chown system:system ")
+                        && preCommit.contains("restorecon ")
+                        && preCommit.contains("mv "),
+                "preCommitWriteCommand preserves permissions, ownership, SELinux, and atomic mv");
+
+        check("export.bin".equals(ExportLogic.safeFileName("")),
+                "ExportLogic empty name fallback");
+        check("export.bin".equals(ExportLogic.safeFileName(".")),
+                "ExportLogic dot fallback");
+        check("export.bin".equals(ExportLogic.safeFileName("..")),
+                "ExportLogic dotdot fallback");
+        check("file.csv".equals(ExportLogic.safeFileName("dir\\sub\\file.csv")),
+                "ExportLogic strips backslash traversal");
     }
 }

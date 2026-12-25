@@ -2471,7 +2471,7 @@ public final class MainActivity extends BaseActivity {
                         return;
                     }
                     setLoading(false);
-                    loadError = e.getMessage();
+                    loadError = errorMessage(e);
                     updateOverviewSummary();
                     Ui.haptic(overviewSummary, Ui.HAPTIC_REJECT);
                     showPendingResultIfAny();

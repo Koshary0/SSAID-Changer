@@ -57,7 +57,10 @@ final class AppHook {
                                 Process.myUid());
                         if (param.args.length >= 3
                                 && param.args[2] instanceof Integer) {
-                            userId = (Integer) param.args[2];
+                            int argUserId = (Integer) param.args[2];
+                            if (argUserId >= 0) {
+                                userId = argUserId;
+                            }
                         }
                         java.util.Set<String> identified =
                                 new LinkedHashSet<>(HOOKED_PACKAGES);

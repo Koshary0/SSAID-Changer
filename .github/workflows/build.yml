@@ -39,6 +39,9 @@ jobs:
       - name: Run unit tests
         run: ./run-tests.sh
 
+      - name: Check EN/AR string parity
+        run: python3 scripts/check-string-parity.py
+
       - name: Install Android platform and build-tools
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -92,6 +95,7 @@ jobs:
 
       - name: Build APK
         env:
+          SKIP_TESTS: "1"
           KEYSTORE: ${{ steps.signing.outputs.keystore }}
           KS_PASS: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
           KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}

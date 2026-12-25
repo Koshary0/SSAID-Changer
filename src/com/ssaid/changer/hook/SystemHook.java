@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Binder;
+import android.os.SystemClock;
 
 import com.ssaid.changer.core.HookRestoreLogic;
 import com.ssaid.changer.core.HookSettingLogic;
@@ -55,8 +56,17 @@ final class SystemHook {
     private volatile PackageManager systemPm;
     private volatile long lastLogMs;
     private volatile int suppressedErrors;
-    private volatile Field cachedValueField;
-    private volatile Class<?> cachedValueFieldClass;
+    private static final class FieldCache {
+        final Class<?> owner;
+        final Field field;
+
+        FieldCache(Class<?> owner, Field field) {
+            this.owner = owner;
+            this.field = field;
+        }
+    }
+
+    private volatile FieldCache valueFieldCache;
 
     private SystemHook() {}
 
@@ -410,6 +420,12 @@ final class SystemHook {
             }
         }
 
+        if (setting instanceof String) {
+            if (override != null && !override.equals(setting)) {
+                param.setResult(override);
+            }
+            return;
+        }
         String current = readSettingValue(setting);
         int classification = HookSettingLogic.classifyClassName(
                 setting.getClass().getName(),
@@ -647,15 +663,14 @@ final class SystemHook {
     }
 
     private Field settingValueField(Object setting) {
-        Field cached = cachedValueField;
-        if (cached != null
-                && cachedValueFieldClass == setting.getClass()) {
-            return cached;
+        FieldCache cached = valueFieldCache;
+        Class<?> type = setting.getClass();
+        if (cached != null && cached.owner == type) {
+            return cached.field;
         }
         Field found = findSettingValueField(setting);
         if (found != null) {
-            cachedValueField = found;
-            cachedValueFieldClass = setting.getClass();
+            valueFieldCache = new FieldCache(type, found);
         }
         return found;
     }
@@ -715,7 +730,7 @@ final class SystemHook {
     }
 
     private void logErrorOnce(Throwable t) {
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();
         synchronized (this) {
             if (lastLogMs != 0 && now - lastLogMs < LOG_INTERVAL_MS) {
                 suppressedErrors++;

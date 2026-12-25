@@ -61,7 +61,8 @@ final class PowerActions {
             RootShell.Result result = soft
                     ? RootShell.softReboot() : RootShell.reboot();
             activity.runOnUiThread(() -> {
-                if (activity.isFinishing() || activity.isDestroyed()) {
+                if (activity.isFinishing() || activity.isDestroyed()
+                        || result.ok()) {
                     return;
                 }
                 String detail = result.err != null

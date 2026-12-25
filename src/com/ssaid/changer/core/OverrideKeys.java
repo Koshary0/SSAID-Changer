@@ -21,7 +21,8 @@ public final class OverrideKeys {
             return false;
         }
         for (int i = 1; i < colon; i++) {
-            if (!Character.isDigit(key.charAt(i))) {
+            char c = key.charAt(i);
+            if (c < '0' || c > '9') {
                 return false;
             }
         }

@@ -29,7 +29,9 @@ KS_KEY_PASS="${KS_KEY_PASS:-$KS_PASS}"
 export KS_PASS KS_KEY_PASS
 OUT_APK="${OUT_APK:-$ROOT/SSAID-Changer.apk}"
 BUILD=build
-"$ROOT/run-tests.sh"
+if [ "${SKIP_TESTS:-0}" != "1" ]; then
+  "$ROOT/run-tests.sh"
+fi
 rm -rf "$BUILD"; mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/stub-classes"
 
 "$BT/aapt2" compile --dir res -o "$BUILD/res.zip"

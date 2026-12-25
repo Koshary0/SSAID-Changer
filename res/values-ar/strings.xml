@@ -329,4 +329,7 @@
     <string name="committed_warning">كُتب التغيير في ملف معرّف أندرويد، لكن خطوة لاحقة أبلغت عن مشكلة: %1$s. حدّث العرض للتأكد من الحالة الحالية قبل المحاولة مرة أخرى.</string>
     <string name="error_busy">لا يزال تغيير آخر قيد التنفيذ. انتظر حتى ينتهي ثم حاول مرة أخرى.</string>
     <string name="error_file_changed_retry">تغيّر ملف معرّف أندرويد أثناء الحفظ، فلم يُستبدل أي شيء. حدّث العرض وحاول مرة أخرى.</string>
+    <string name="editor_clear_confirm_title">مسح بيانات التطبيق؟</string>
+    <string name="editor_clear_confirm_message">سيؤدي هذا إلى حذف جميع بيانات التطبيق وتسجيلات الدخول والإعدادات لـ %1$s قبل تطبيق تغيير معرّف أندرويد. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="editor_clear_confirm_action">مسح البيانات والمتابعة</string>
 </resources>

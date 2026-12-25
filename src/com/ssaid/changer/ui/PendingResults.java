@@ -87,6 +87,10 @@ final class PendingResults {
             if (!target.isFile()) {
                 return null;
             }
+            if (target.length() > 2000000) {
+                target.delete();
+                return null;
+            }
             byte[] bytes = Files.readAllBytes(target.toPath());
             if (bytes.length > 2000000) {
                 target.delete();

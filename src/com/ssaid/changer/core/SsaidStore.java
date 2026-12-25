@@ -1072,7 +1072,8 @@ public final class SsaidStore {
         String targetDir = slash > 0
                 ? targetPath.substring(0, slash) : "/";
         StringBuilder command = new StringBuilder();
-        command.append("cp ").append(RootShell.quote(payloadPath))
+        command.append("rm -f ").append(RootShell.quote(tmpPath))
+                .append(" && cp ").append(RootShell.quote(payloadPath))
                 .append(' ').append(RootShell.quote(tmpPath))
                 .append(" && chmod 660 ")
                 .append(RootShell.quote(tmpPath))

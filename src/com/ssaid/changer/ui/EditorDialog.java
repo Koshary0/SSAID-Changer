@@ -340,9 +340,21 @@ final class EditorDialog {
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
-                    dialog.dismiss();
-                    listener.onApply(app, originalId, forceStop.isChecked(),
-                            clearData.isChecked(), true);
+                    Runnable run = () -> {
+                        dialog.dismiss();
+                        listener.onApply(app, originalId, forceStop.isChecked(),
+                                clearData.isChecked(), true);
+                    };
+                    if (clearData.isChecked()) {
+                        Sheet.showConfirm(activity, R.drawable.ic_warning,
+                                R.string.editor_clear_confirm_title,
+                                activity.getString(
+                                        R.string.editor_clear_confirm_message,
+                                        app.label),
+                                R.string.editor_clear_confirm_action, true, run);
+                    } else {
+                        run.run();
+                    }
                 });
         restore.setEnabled(originalId != null);
         if (originalId == null) {
@@ -371,9 +383,21 @@ final class EditorDialog {
                         input.requestFocus();
                         return;
                     }
-                    dialog.dismiss();
-                    listener.onApply(app, id, forceStop.isChecked(),
-                            clearData.isChecked(), false);
+                    Runnable run = () -> {
+                        dialog.dismiss();
+                        listener.onApply(app, id, forceStop.isChecked(),
+                                clearData.isChecked(), false);
+                    };
+                    if (clearData.isChecked()) {
+                        Sheet.showConfirm(activity, R.drawable.ic_warning,
+                                R.string.editor_clear_confirm_title,
+                                activity.getString(
+                                        R.string.editor_clear_confirm_message,
+                                        app.label),
+                                R.string.editor_clear_confirm_action, true, run);
+                    } else {
+                        run.run();
+                    }
                 });
         LinearLayout.LayoutParams saveParams =
                 new LinearLayout.LayoutParams(0,

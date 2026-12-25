@@ -1,6 +1,7 @@
 package com.ssaid.changer.core;
 
 import android.content.ContentProvider;
+import android.content.Context;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.MatrixCursor;
@@ -28,26 +29,16 @@ public final class ExportProvider extends ContentProvider {
     }
 
     private File resolveFile(Uri uri) throws FileNotFoundException {
+        Context context = getContext();
         String segment = uri == null ? null : uri.getLastPathSegment();
-        if (segment == null || segment.isEmpty()
+        if (context == null || segment == null || segment.isEmpty()
+                || ".".equals(segment) || "..".equals(segment)
                 || segment.contains("/") || segment.contains("\\")) {
             throw new FileNotFoundException(String.valueOf(uri));
         }
         try {
-            File shareDir = new File(getContext().getCacheDir(),
-                    "share");
+            File shareDir = new File(context.getCacheDir(), "share");
             File file = resolveIn(shareDir, segment);
-            if (file != null) {
-                return file;
-            }
-            File external = getContext().getExternalFilesDir(null);
-            if (external != null) {
-                file = resolveIn(external, segment);
-                if (file != null) {
-                    return file;
-                }
-            }
-            file = resolveIn(getContext().getFilesDir(), segment);
             if (file != null) {
                 return file;
             }
@@ -101,11 +92,21 @@ public final class ExportProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection,
                         String[] selectionArgs, String sortOrder) {
-        MatrixCursor cursor = new MatrixCursor(new String[]{
-                OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});
+        String[] cols = projection == null || projection.length == 0
+                ? new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}
+                : projection;
+        MatrixCursor cursor = new MatrixCursor(cols);
         try {
             File file = resolveFile(uri);
-            cursor.addRow(new Object[]{file.getName(), file.length()});
+            Object[] row = new Object[cols.length];
+            for (int i = 0; i < cols.length; i++) {
+                if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) {
+                    row[i] = file.getName();
+                } else if (OpenableColumns.SIZE.equals(cols[i])) {
+                    row[i] = file.length();
+                }
+            }
+            cursor.addRow(row);
         } catch (FileNotFoundException ignored) {
 
         }

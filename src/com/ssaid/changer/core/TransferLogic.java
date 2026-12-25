@@ -475,8 +475,11 @@ public final class TransferLogic {
                 pos++;
             }
             int digits = 0;
-            while (pos < text.length()
-                    && Character.isDigit(text.charAt(pos))) {
+            while (pos < text.length()) {
+                char c = text.charAt(pos);
+                if (c < '0' || c > '9') {
+                    break;
+                }
                 pos++;
                 digits++;
             }
